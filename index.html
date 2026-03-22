@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+  <html lang="ko">
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1/7 순환소수 나눗셈</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+  *{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans KR',sans-serif;background:#0a0d12;color:#e0ddd4;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none}
+.stage{position:relative;width:960px;height:620px;cursor:pointer}
+.stage::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,0.025) 1px,transparent 0);background-size:28px 28px;pointer-events:none}
+  .title-screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;transition:opacity 0.8s ease,transform 0.8s ease}
+.title-screen.hidden{opacity:0;transform:scale(0.95);pointer-events:none}
+.title-main{font-size:36px;font-weight:700;background:linear-gradient(135deg,#c4b8f0,#f0a882);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .title-fraction{font-size:72px;font-weight:700;margin:20px 0;display:flex;flex-direction:column;align-items:center;line-height:1}
+.title-fraction .num{color:#c4b8f0}
+.title-fraction .bar{width:50px;height:2px;background:rgba(255,255,255,0.2);margin:8px 0}
+.title-fraction .den{color:#f0a882}
+.title-sub{font-size:15px;font-weight:300;color:rgba(224,221,212,0.35);margin-top:8px;letter-spacing:2px}
+.title-start{font-size:13px;color:rgba(224,221,212,0.25);margin-top:32px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:0.25}50%{opacity:0.6}}
+.content{position:absolute;inset:0;opacity:0;transition:opacity 0.6s ease;pointer-events:none}
+.content.show{opacity:1;pointer-events:auto}
+.explain-panel{position:absolute;left:40px;top:50px;width:400px}
+.explain-title{font-size:20px;font-weight:600;color:#c4b8f0;margin-bottom:20px;opacity:0;transform:translateY(8px);transition:opacity 0.5s ease,transform 0.5s ease}
+.explain-title.show{opacity:1;transform:translateY(0)}
+.explain-text{font-size:15px;font-weight:400;line-height:1.85;color:rgba(224,221,212,0.7);opacity:0;transform:translateY(8px);transition:opacity 0.5s ease 0.1s,transform 0.5s ease 0.1s}
+.explain-text.show{opacity:1;transform:translateY(0)}
+.explain-text em{font-style:normal;color:#f0a882;font-weight:500}
+.explain-text .hl{color:#8ee0c8;font-weight:500}
+.explain-text .rem{display:inline-block;background:rgba(200,90,50,0.15);color:#f0a882;padding:1px 8px;border-radius:4px;font-weight:600}
+.result-box{position:absolute;left:40px;bottom:50px;width:400px;padding:20px 28px;border-radius:12px;background:rgba(100,80,180,0.08);border:1px solid rgba(130,110,210,0.2);opacity:0;transform:translateY(10px);transition:opacity 0.6s ease,transform 0.6s ease}
+.result-box.show{opacity:1;transform:translateY(0)}
+.result-label{font-size:12px;color:rgba(196,184,240,0.5);letter-spacing:1px;margin-bottom:10px}
+.result-eq{font-size:22px;font-weight:600;color:#c4b8f0;line-height:1.6}
+.result-eq .dot-over{text-decoration:overline;text-decoration-color:rgba(240,168,130,0.6)}
+.division-panel{position:absolute;right:40px;top:20px;width:440px;height:580px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:24px 32px;font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:500}
+.G{--cw:30px}
+.r{display:flex;height:30px;align-items:center}
+.r.tall{height:36px}
+.c{width:var(--cw);text-align:center;flex-shrink:0;color:rgba(224,221,212,0.8);position:relative}
+.c.dim{color:rgba(224,221,212,0.35)}
+.c.hl{background:rgba(200,90,50,0.2);color:#f0a882;font-weight:700;border-radius:4px}
+.c.q{color:rgba(224,221,212,0.85);font-weight:600}
+.c.empty{visibility:hidden}
+.dp{position:absolute;right:-2px;top:0;opacity:0;transition:opacity 0.4s ease;font-weight:600}
+.dp.show{opacity:1}
+.sep{display:flex;height:6px;align-items:center}
+.sep-blank{width:var(--cw);flex-shrink:0}
+.sep-line{height:1px;background:rgba(255,255,255,0.15)}
+.bracket-row{display:flex;height:38px;align-items:center;margin-bottom:2px}
+.bracket-divisor{color:rgba(224,221,212,0.45);font-size:22px;width:calc(var(--cw)*2 - 2px);text-align:center;flex-shrink:0}
+.bracket-box{border-top:2px solid rgba(255,255,255,0.15);border-left:2px solid rgba(255,255,255,0.15);border-top-left-radius:4px;height:38px;flex:1;display:flex;align-items:flex-end;padding-left:0;padding-bottom:6px}
+.q-row{display:flex;height:34px;align-items:center;padding-left:calc(var(--cw)*2);margin-bottom:4px}
+.anim{opacity:0;transform:translateY(6px);transition:opacity 0.45s ease,transform 0.45s ease}
+.anim.show{opacity:1;transform:translateY(0)}
+.q-anim{opacity:0;transform:translateY(-6px);transition:opacity 0.4s ease,transform 0.4s ease}
+.q-anim.show{opacity:1;transform:translateY(0)}
+.ell{color:rgba(224,221,212,0.3);font-size:18px;opacity:0;transition:opacity 0.4s ease;margin-left:4px}
+.ell.show{opacity:1}
+.vdots{color:rgba(224,221,212,0.25);font-size:20px;opacity:0;transition:opacity 0.4s ease;padding-left:calc(var(--cw)*8 + 8px)}
+.vdots.show{opacity:1}
+.cycle-svg{position:absolute;right:6px;top:96px;opacity:0;transition:opacity 0.6s ease;pointer-events:none}
+.cycle-svg.show{opacity:1}
+.progress-bar{position:absolute;top:0;left:0;height:2px;background:linear-gradient(90deg,rgba(130,110,210,0.6),rgba(240,168,130,0.6));transition:width 0.5s ease;z-index:20}
+.step-indicator{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
+.si-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.08);transition:all 0.3s ease}
+.si-dot.active{background:rgba(196,184,240,0.5);width:18px;border-radius:3px}
+.si-dot.done{background:rgba(196,184,240,0.2)}
+.click-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(224,221,212,0.18)}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="title-screen" id="titleScreen">
+    <div class="title-sub">순환소수가 만들어지는 과정</div>
+    <div class="title-fraction"><span class="num">1</span><span class="bar"></span><span class="den">7</span></div>
+    <div class="title-main">을 소수로 나타내기</div>
+    <div class="title-start">클릭하여 시작</div>
+  </div>
+  <div class="content" id="content">
+    <div class="explain-panel">
+      <div class="explain-title" id="expTitle"></div>
+      <div class="explain-text" id="expText"></div>
+    </div>
+    <div class="result-box" id="resultBox">
+      <div class="result-label">결과</div>
+      <div class="result-eq">¹⁄₇ = 0.142857142857…<br>= 0.<span class="dot-over">142857</span></div>
+      <div class="explain-text" style="margin-top:12px;font-size:14px">순환마디 <em>142857</em>이 무한히 반복되는 순환소수입니다.</div>
+    </div>
+    <div class="division-panel G">
+      <div class="q-row">
+        <div class="c" id="q0">0<span class="dp" id="qd">.</span></div>
+        <div class="c" id="q1"></div><div class="c" id="q2"></div><div class="c" id="q3"></div>
+        <div class="c" id="q4"></div><div class="c" id="q5"></div><div class="c" id="q6"></div>
+        <span class="ell" id="qEll">…</span>
+      </div>
+      <div class="bracket-row">
+        <div class="bracket-divisor">7 )</div>
+        <div class="bracket-box">
+          <div class="c">1</div><div class="c dim">.</div>
+          <div class="c dim">0</div><div class="c dim">0</div><div class="c dim">0</div>
+          <div class="c dim">0</div><div class="c dim">0</div><div class="c dim">0</div>
+        </div>
+      </div>
+      <div id="steps"></div>
+      <div class="vdots" id="vdots">⋮</div>
+      <svg class="cycle-svg" id="cycleArrow" width="36" height="440" viewBox="0 0 36 440">
+        <path d="M18 16 C8,16 2,24 2,40 L2,400 C2,416 8,424 18,424" stroke="rgba(240,168,130,0.3)" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>
+        <path d="M14 10 L18 18 L22 10" stroke="rgba(240,168,130,0.45)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 430 L18 422 L22 430" stroke="rgba(240,168,130,0.45)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="30" y="220" fill="rgba(240,168,130,0.5)" font-size="12" font-family="Noto Sans KR" text-anchor="middle" dominant-baseline="central" writing-mode="tb" letter-spacing="3">반복</text>
+      </svg>
+    </div>
+  </div>
+  <div class="step-indicator" id="stepInd"></div>
+  <div class="click-hint">클릭하여 진행</div>
+</div>
+
+<script>
+(function(){
+  const STEPS=[
+{title:'1÷7 시작',text:'<em>1</em>을 <em>7</em>로 나눕니다.<br>1 안에 7이 들어가지 않으므로 몫은 <em>0</em>이고,<br>소수점 아래로 내려갑니다.',q:[{i:0,v:'0'},{i:'d'}],div:[]},
+{title:'10÷7',text:'1 뒤에 0을 붙여 <em>10</em>을 만듭니다.<br>10÷7 = <em>1</em> 나머지 <span class="rem">3</span>',q:[{i:1,v:'1'}],div:[{cells:['1','0'],sub:'7',rem:'3',hl:[0,1]}]},
+{title:'30÷7',text:'나머지 3에 0을 붙여 <em>30</em>을 만듭니다.<br>30÷7 = <em>4</em> 나머지 <span class="rem">2</span>',q:[{i:2,v:'4'}],div:[{cells:['3','0'],sub:'28',rem:'2',hl:[0,1]}]},
+{title:'20÷7',text:'나머지 2에 0을 붙여 <em>20</em>을 만듭니다.<br>20÷7 = <em>2</em> 나머지 <span class="rem">6</span>',q:[{i:3,v:'2'}],div:[{cells:['2','0'],sub:'14',rem:'6',hl:[0,1]}]},
+{title:'60÷7',text:'나머지 6에 0을 붙여 <em>60</em>을 만듭니다.<br>60÷7 = <em>8</em> 나머지 <span class="rem">4</span>',q:[{i:4,v:'8'}],div:[{cells:['6','0'],sub:'56',rem:'4',hl:[0,1]}]},
+{title:'40÷7',text:'나머지 4에 0을 붙여 <em>40</em>을 만듭니다.<br>40÷7 = <em>5</em> 나머지 <span class="rem">5</span>',q:[{i:5,v:'5'}],div:[{cells:['4','0'],sub:'35',rem:'5',hl:[0,1]}]},
+{title:'50÷7',text:'나머지 5에 0을 붙여 <em>50</em>을 만듭니다.<br>50÷7 = <em>7</em> 나머지 <span class="rem">1</span><br><br><span class="hl">나머지가 다시 1!</span> 처음과 같아졌습니다.',q:[{i:6,v:'7'}],div:[{cells:['5','0'],sub:'49',rem:'1',hl:[0,1]}],last:true}
+  ];
+  const TOTAL=STEPS.length+1;
+  let step=-1;
+  const $=s=>document.getElementById(s);
+  const stage=$('stage'),titleScreen=$('titleScreen'),content=$('content'),
+        expTitle=$('expTitle'),expText=$('expText'),resultBox=$('resultBox'),
+        progressBar=$('progressBar'),stepsEl=$('steps'),vdots=$('vdots'),
+        cycleArrow=$('cycleArrow'),qEll=$('qEll'),stepInd=$('stepInd');
+  // build step indicator
+  for(let i=0;i<TOTAL;i++){const d=document.createElement('div');d.className='si-dot';stepInd.appendChild(d)}
+  function updateIndicator(){
+    const dots=stepInd.children;
+    for(let i=0;i<dots.length;i++){
+      dots[i].className='si-dot'+(i===step+1?' active':(i<step+1?' done':''));
+}
+}
+  function buildDivRow(data){
+    const frag=document.createDocumentFragment();
+    // dividend row
+    const r1=document.createElement('div');r1.className='r anim';
+    data.cells.forEach((ch,ci)=>{
+      const c=document.createElement('div');c.className='c'+(data.hl&&data.hl.includes(ci)?' hl':'');c.textContent=ch;r1.appendChild(c);
+});
+    frag.appendChild(r1);
+    // subtraction row
+    const r2=document.createElement('div');r2.className='r anim';
+    const subStr=data.sub;
+    const pad=data.cells.length-subStr.length;
+    for(let i=0;i<pad;i++){const c=document.createElement('div');c.className='c empty';c.textContent=' ';r2.appendChild(c)}
+    for(let i=0;i<subStr.length;i++){const c=document.createElement('div');c.className='c dim';c.textContent=subStr[i];r2.appendChild(c)}
+    frag.appendChild(r2);
+    // separator
+    const sep=document.createElement('div');sep.className='sep anim';
+    const sb=document.createElement('div');sb.className='sep-blank';sep.appendChild(sb);
+    const sl=document.createElement('div');sl.className='sep-line';sl.style.flex='1';sep.appendChild(sl);
+    frag.appendChild(sep);
+    // remainder row
+    const r3=document.createElement('div');r3.className='r anim';
+    const remPad=data.cells.length-1;
+    for(let i=0;i<remPad;i++){const c=document.createElement('div');c.className='c empty';c.textContent=' ';r3.appendChild(c)}
+    const rc=document.createElement('div');rc.className='c hl';rc.textContent=data.rem;r3.appendChild(rc);
+    frag.appendChild(r3);
+    return frag;
+}
+  function advance(){
+    step++;
+    if(step===0){
+      titleScreen.classList.add('hidden');
+      content.classList.add('show');
+}
+    if(step>=STEPS.length){return}
+    const s=STEPS[step];
+    progressBar.style.width=((step+1)/TOTAL*100)+'%';
+    updateIndicator();
+    // explanation
+    expTitle.textContent=s.title;expTitle.className='explain-title show';
+    expText.innerHTML=s.text;expText.className='explain-text show';
+    // quotient
+    s.q.forEach(q=>{
+      if(q.i==='d'){const dp=$('qd');if(dp)dp.classList.add('show')}
+      else{const el=$('q'+q.i);if(el){el.textContent=q.v;el.classList.add('q-anim','show')}}
+});
+    // division steps
+    s.div.forEach(d=>{
+      const rows=buildDivRow(d);
+      stepsEl.appendChild(rows);
+      requestAnimationFrame(()=>{
+        const anims=stepsEl.querySelectorAll('.anim:not(.show)');
+        let delay=0;
+        anims.forEach(a=>{setTimeout(()=>a.classList.add('show'),delay);delay+=120});
+});
+});
+    if(s.last){
+      setTimeout(()=>{
+        vdots.classList.add('show');
+        cycleArrow.classList.add('show');
+        qEll.classList.add('show');
+        resultBox.classList.add('show');
+        progressBar.style.width='100%';
+        updateIndicator();
+},600);
+}
+}
+  stage.addEventListener('click',advance);
+  updateIndicator();
+})();
+</script>
+</body>
+</html>
